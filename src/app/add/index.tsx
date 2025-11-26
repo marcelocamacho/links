@@ -2,19 +2,29 @@ import { Button } from "@/components/button";
 import { Categories } from "@/components/categories";
 import { Input } from "@/components/input";
 import { colors } from "@/styles/colors";
+import { categories } from "@/utils/categories";
 import { MaterialIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { Alert, Text, TouchableOpacity, View } from "react-native";
 import styles from "./styles";
 
 
 export default function Add() {
-    const [category, setCategory] = useState("")
+    const [category, setCategory] = useState(categories[0].name)
     const [name, setName] = useState("")
     const [url, setUrl] = useState("")
     function handleAdd(){
-        console.log({name, url})
+        if(!category){
+            return Alert.alert("Categoria", "Selecione a categoria")
+        }
+        if(!name.trim()){
+            return Alert.alert("Nome", "Informe o nome")
+        }
+        if(!url.trim()){
+            return Alert.alert("Url", "Informe a Url")
+        }
+        console.log({name, url, category})
     }
     
     return (
@@ -26,7 +36,7 @@ export default function Add() {
                 <Text style={styles.title}>Novo</Text>
             </View>
             <Text style={styles.label}>Selecione uma categoria</Text>
-            <Categories />
+            <Categories onChange={setCategory} selected={category}/>
             <View style={styles.form}>
                 <Input placeholder="Nome" autoCorrect={false} onChangeText={(value) => setName(value)}/>
                 <Input placeholder="Url" autoCorrect = {false} onChangeText={(value) => setUrl(value)}/>

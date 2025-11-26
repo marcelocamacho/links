@@ -10,13 +10,13 @@ type Props = PressableProps & {
     icon:keyof typeof MaterialIcons.glyphMap
 }
 
-export function Category(props: Props){
+export function Category({name, icon, isSelected,...rest}:Props){
 
-    const color = props.isSelected ? colors.green[300] : colors.gray[400]
+    const color = isSelected ? colors.green[300] : colors.gray[400]
     return(
-        <Pressable>
-            <MaterialIcons name={props.icon} size={16} color={colors.gray[400]} />
-            <Text style={[styles.name, {color}]}>{props.name}</Text>
+        <Pressable style={styles.container} {...rest}>
+            <MaterialIcons name={icon} size={16} color={colors.gray[400]} />
+            <Text style={[styles.name, {color}]}>{name}</Text>
         </Pressable>
     )
 }
