@@ -1,15 +1,38 @@
 import { colors } from '@/styles/colors';
 import { MaterialIcons } from "@expo/vector-icons";
-import { FlatList, Image, Modal, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, FlatList, Image, Modal, Text, TouchableOpacity, View } from 'react-native';
 import styles from './styles';
 
 import { Categories } from '@/components/categories';
 import { Link } from '@/components/link';
 import { Option } from '@/components/option';
+import { LinkStorage, linkStorage } from '@/storage/link-storage';
 import { categories } from '@/utils/categories';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 
 export default function Index() {
+    const [category, setCategory] = useState(categories[0].name);
+    const [links,setLinks] = useState<LinkStorage[]>([])
+
+
+    async function getLinks() {
+        try {
+            const response = await linkStorage.get()
+            setLinks(response)
+        } catch (error) {
+            Alert.alert("Erro", "Não foi possível listar os links.")
+        }
+    }
+
+    useFocusEffect(
+        useCallback(
+            () => {
+                getLinks()
+            }, []
+        )
+    )
+   
     return (
         <View style={styles.container}>
 
@@ -24,18 +47,18 @@ export default function Index() {
             <Category name={categories[1].name} icon={categories[1].icon} isSelected={false}/>
             <Category name={categories[2].name} icon={categories[2].icon} isSelected={false}/> */}
 
-            <Categories onChange={()=> console.log("clicou")} selected={categories[0].name}/>
+            <Categories onChange={setCategory} selected={category}/>
 
 
 
             <FlatList
-                data={["1", "2", "3", "4", "5", "6"]}
-                keyExtractor={(item) => item}
-                renderItem={() => (
+                data={links}
+                keyExtractor={(item) => item.id}
+                renderItem={({item}) => (
                     <Link
-                        name="Rocketseat"
-                        url="https://www.rocketseat.com.br"
-                        onDetails={() => console.log("Clicou!")} />
+                        name={item.name}
+                        url={item.url}
+                        onDetails={() => console.log(item)} />
                 )}
                 style={styles.links}
                 contentContainerStyle={styles.linksContent}
