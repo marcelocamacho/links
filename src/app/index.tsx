@@ -6,6 +6,7 @@ import styles from './styles';
 import { Categories } from '@/components/categories';
 import { Link } from '@/components/link';
 import { Option } from '@/components/option';
+import { categories } from '@/utils/categories';
 import { router } from 'expo-router';
 
 export default function Index() {
@@ -23,7 +24,7 @@ export default function Index() {
             <Category name={categories[1].name} icon={categories[1].icon} isSelected={false}/>
             <Category name={categories[2].name} icon={categories[2].icon} isSelected={false}/> */}
 
-            <Categories />
+            <Categories onChange={()=> console.log("clicou")} selected={categories[0].name}/>
 
 
 

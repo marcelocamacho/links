@@ -1,6 +1,7 @@
 import { Button } from "@/components/button";
 import { Categories } from "@/components/categories";
 import { Input } from "@/components/input";
+import { linkStorage } from "@/storage/link-storage";
 import { colors } from "@/styles/colors";
 import { categories } from "@/utils/categories";
 import { MaterialIcons } from "@expo/vector-icons";
@@ -14,19 +15,29 @@ export default function Add() {
     const [category, setCategory] = useState(categories[0].name)
     const [name, setName] = useState("")
     const [url, setUrl] = useState("")
-    function handleAdd(){
-        if(!category){
-            return Alert.alert("Categoria", "Selecione a categoria")
+
+    async function handleAdd() {
+        try {
+            if (!category) {
+                return Alert.alert("Categoria", "Selecione a categoria")
+            }
+            if (!name.trim()) {
+                return Alert.alert("Nome", "Informe o nome")
+            }
+            if (!url.trim()) {
+                return Alert.alert("Url", "Informe a Url")
+            }
+            await linkStorage.save({
+                id: new Date().getTime().toString(),
+                name,
+                url,
+                category
+            })
+        } catch (error) {
+            Alert.alert("Erro", "Não foi possível salvar o link")
         }
-        if(!name.trim()){
-            return Alert.alert("Nome", "Informe o nome")
-        }
-        if(!url.trim()){
-            return Alert.alert("Url", "Informe a Url")
-        }
-        console.log({name, url, category})
     }
-    
+
     return (
         <View style={styles.container}>
             <View style={styles.header}>
@@ -36,13 +47,17 @@ export default function Add() {
                 <Text style={styles.title}>Novo</Text>
             </View>
             <Text style={styles.label}>Selecione uma categoria</Text>
-            <Categories onChange={setCategory} selected={category}/>
+            <Categories onChange={setCategory} selected={category} />
             <View style={styles.form}>
-                <Input placeholder="Nome" autoCorrect={false} onChangeText={(value) => setName(value)}/>
-                <Input placeholder="Url" autoCorrect = {false} onChangeText={(value) => setUrl(value)}/>
+                <Input placeholder="Nome" autoCorrect={false} onChangeText={(value) => setName(value)} />
+                <Input
+                 placeholder="Url"
+                 autoCorrect={false}
+                 autoCapitalize="none"
+                 onChangeText={(value) => setUrl(value)} />
                 <Button title="Adicionar" onPress={handleAdd} />
             </View>
-           
+
         </View>
     )
 }
