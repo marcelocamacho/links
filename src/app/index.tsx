@@ -1,6 +1,6 @@
 import { colors } from '@/styles/colors';
 import { MaterialIcons } from "@expo/vector-icons";
-import { Alert, FlatList, Image, Modal, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, FlatList, Image, Linking, Modal, Text, TouchableOpacity, View } from 'react-native';
 import styles from './styles';
 
 import { Categories } from '@/components/categories';
@@ -46,12 +46,27 @@ export default function Index() {
         }
     }
     function handleRemove() {
-
         Alert.alert("Excluir", "Tem certeza se quer excluir o item?", [
             { style: "cancel", text: "Não" },
             { text: "Sim", onPress: linkRemove }
         ])
+    }
 
+    async function handleOpen(){
+        let urlValid: boolean
+        try {
+            urlValid = await Linking.canOpenURL(link.url)
+
+            if(urlValid){
+                Alert.alert("Link", "Link inválido")
+                return
+            }
+            await Linking.openURL(link.url)
+            
+            setShowModal(false)
+        } catch (error) {
+            Alert.alert("Erro","Não foi possível abrir o link!")
+        }
     }
 
     useFocusEffect(
@@ -106,7 +121,7 @@ export default function Index() {
 
                         <View style={styles.modalFooter}>
                             <Option name='Excluir' icon='delete' variant='secondary' onPress={handleRemove}/>
-                            <Option name='Abrir' icon='language' />
+                            <Option name='Abrir' icon='language' onPress={handleOpen}/>
                         </View>
                     </View>
                 </View>
