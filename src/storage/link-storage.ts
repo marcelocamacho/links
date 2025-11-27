@@ -25,4 +25,14 @@ async function save(newLink: LinkStorage) {
     }
 }
 
-export const linkStorage = { get, save }
+async function remove(id: string) {
+    try {
+        const storage = await get()
+        const updated = storage.filter( (link) => link.id !== id) //Cria um novo objeto sem o objeto que se deseja deletar
+        await AsyncStorage.setItem(LINKS_STORAGE_KEY,JSON.stringify(updated))
+    } catch (error) {
+        throw error
+    }
+}
+
+export const linkStorage = { get, save, remove }
